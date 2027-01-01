@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>GRANNY HOUSE</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;overflow:hidden;touch-action:none}
+#menu,#game{position:fixed;inset:0}
+#menu{background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.95)),url(https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=1600) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1{font-size:72px;letter-spacing:8px;color:#ddd;text-shadow:0 0 30px #000}
+button{cursor:pointer}
+.play{margin-top:20px;padding:16px 60px;font-size:26px;font-weight:bold;background:#222;color:#fff;border:2px solid #888}
+#game{display:none}
+canvas{width:100%;height:100%;display:block;background:#181410}
+#hud{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.7);padding:10px;border:1px solid #666;line-height:1.5}
+#msg{position:absolute;top:12%;width:100%;text-align:center;font-size:26px;text-shadow:2px 2px #000}
+#joy{position:absolute;left:22px;bottom:22px;width:120px;height:120px;border:2px solid #fff6;border-radius:50%}
+#stick{position:absolute;left:35px;top:35px;width:50px;height:50px;background:#fff9;border-radius:50%}
+.btn{position:absolute;right:22px;width:82px;height:82px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;border:2px solid #fff8;font-weight:bold}
+#use{bottom:115px}#crouch{bottom:22px;right:115px}#run{bottom:22px}
+</style></head><body>
+
+<div id="menu">
+<div style="font-size:80px">👵🏻</div>
+<h1>GRANNY</h1>
+<p>She hears everything. You have 5 days.</p>
+<button class="play" onclick="play()">▶ PLAY</button>
+<p style="margin-top:15px">Find: 🔨 Hammer → 🔑 Padlock Key → 🚪 Escape</p>
+</div>
+
+<div id="game">
+<canvas id="c"></canvas>
+<div id="hud">📅 Day <span id="day">1</span>/5<br>🎒 <span id="inv">Empty</span></div>
+<div id="msg">You woke up in Granny's house...</div>
+<div id="joy"><div id="stick"></div></div>
+<button class="btn" id="use">USE</button>
+<button class="btn" id="crouch">CROUCH</button>
+<button class="btn" id="run">RUN</button>
+</div>
+
+<script>
+let c=document.getElementById('c'),x=c.getContext('2d'),W,H;
+let p,e,items,day=1,inv=[],crouch=false,run=false,hidden=false,over=false,noise=0;
+let joy={x:0,y:0},keys={};
+let walls=[[300,0,24,280],[300,400,24,500],[620,100,24,380],[620,580,24,400],[0,340,430,24],[760,340,500,24]];
+let spots=[{x:120,y:120,t:'🛏️ Bed',hide:1},{x:180,y:520,t:'🚪 Closet',hide:1},{x:850,y:140,t:'🚪 Closet',hide:1}];
+
+function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
+addEventListener('resize',resize);resize();
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key=='e')use()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+
+function resetDay(){
+ p={x:110,y:110,r:16}; e={x:W-140,y:H-120,r:20,s:1.35+day*.18,state
